@@ -3,6 +3,12 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.4](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.3...v0.8.4) (2026-10-18)
+
+### :bug: Fixes
+
+* admit PHP 8.3 and test the floor on it ([becfd48](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/becfd48caadfa10ae24b9c489f98524de516fd2f))
+
 ## [0.8.3](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.2...v0.8.3) (2026-10-16)
 
 ### :repeat: Continuous Integrations
