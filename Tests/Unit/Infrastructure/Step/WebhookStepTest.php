@@ -20,14 +20,14 @@ final class WebhookStepTest extends TestCase
     #[Test]
     public function typeIsWebhook(): void
     {
-        self::assertSame('webhook', new WebhookStep($this->createMock(RequestFactory::class))->getType());
-        self::assertFalse(new WebhookStep($this->createMock(RequestFactory::class))->isBlocking());
+        self::assertSame('webhook', (new WebhookStep($this->createMock(RequestFactory::class)))->getType());
+        self::assertFalse((new WebhookStep($this->createMock(RequestFactory::class)))->isBlocking());
     }
 
     #[Test]
     public function rejectsDisallowedHttpMethod(): void
     {
-        $r = new WebhookStep($this->createMock(RequestFactory::class))->execute(new StepDefinition('w1', 'webhook', ['url' => 'https://example.com', 'method' => 'TRACE']), new WorkflowContext());
+        $r = (new WebhookStep($this->createMock(RequestFactory::class)))->execute(new StepDefinition('w1', 'webhook', ['url' => 'https://example.com', 'method' => 'TRACE']), new WorkflowContext());
         self::assertFalse($r->isSuccessful());
         self::assertStringContainsString('not allowed', $r->message);
     }
@@ -35,7 +35,7 @@ final class WebhookStepTest extends TestCase
     #[Test]
     public function rejectsInvalidUrlScheme(): void
     {
-        $r = new WebhookStep($this->createMock(RequestFactory::class))->execute(new StepDefinition('w1', 'webhook', ['url' => 'ftp://example.com/file']), new WorkflowContext());
+        $r = (new WebhookStep($this->createMock(RequestFactory::class)))->execute(new StepDefinition('w1', 'webhook', ['url' => 'ftp://example.com/file']), new WorkflowContext());
         self::assertFalse($r->isSuccessful());
         self::assertStringContainsString('security policy', $r->message);
     }
@@ -43,14 +43,14 @@ final class WebhookStepTest extends TestCase
     #[Test]
     public function rejectsMalformedUrl(): void
     {
-        $r = new WebhookStep($this->createMock(RequestFactory::class))->execute(new StepDefinition('w1', 'webhook', ['url' => 'not-a-url']), new WorkflowContext());
+        $r = (new WebhookStep($this->createMock(RequestFactory::class)))->execute(new StepDefinition('w1', 'webhook', ['url' => 'not-a-url']), new WorkflowContext());
         self::assertFalse($r->isSuccessful());
     }
 
     #[Test]
     public function validateRequiresUrl(): void
     {
-        self::assertNotEmpty(new WebhookStep($this->createMock(RequestFactory::class))->validate(new StepDefinition('w1', 'webhook', [])));
+        self::assertNotEmpty((new WebhookStep($this->createMock(RequestFactory::class)))->validate(new StepDefinition('w1', 'webhook', [])));
     }
 
     /**
@@ -78,7 +78,7 @@ final class WebhookStepTest extends TestCase
         $requestFactory = $this->createMock(RequestFactory::class);
         $requestFactory->expects(self::never())->method('request');
 
-        $result = new WebhookStep($requestFactory)->execute(
+        $result = (new WebhookStep($requestFactory))->execute(
             new StepDefinition('w1', 'webhook', ['url' => $url]),
             new WorkflowContext(),
         );
@@ -118,7 +118,7 @@ final class WebhookStepTest extends TestCase
             );
         }
 
-        return new WebhookStep($requestFactory)->execute(
+        return (new WebhookStep($requestFactory))->execute(
             new StepDefinition('w1', 'webhook', \array_merge(['url' => 'https://1.1.1.1/hook'], $parameters)),
             new WorkflowContext(),
         );

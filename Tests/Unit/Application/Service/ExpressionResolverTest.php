@@ -29,7 +29,7 @@ final class ExpressionResolverTest extends TestCase
     #[Test]
     public function resolvesStepOutputExpression(): void
     {
-        $context = new WorkflowContext()
+        $context = (new WorkflowContext())
             ->withStepResult('gen', StepResult::success(['content' => 'Hello']));
         self::assertSame('Hello', $this->resolver->resolve('{{ steps.gen.output.content }}', $context));
     }

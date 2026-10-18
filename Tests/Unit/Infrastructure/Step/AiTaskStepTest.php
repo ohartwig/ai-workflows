@@ -70,7 +70,7 @@ final class AiTaskStepTest extends TestCase
 
     private function context(int $workflowInstanceUid = 17): WorkflowContext
     {
-        return new WorkflowContext()->withVariable('workflowInstanceUid', $workflowInstanceUid);
+        return (new WorkflowContext())->withVariable('workflowInstanceUid', $workflowInstanceUid);
     }
 
     private function stored(): AiTask

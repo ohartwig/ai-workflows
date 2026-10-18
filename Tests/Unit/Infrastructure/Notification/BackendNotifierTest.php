@@ -85,7 +85,7 @@ final class BackendNotifierTest extends TestCase
     #[Test]
     public function theMessageGoesIntoTheExtensionsOwnQueue(): void
     {
-        new BackendNotifier()->notify('Workflow finished', 'All steps completed');
+        (new BackendNotifier())->notify('Workflow finished', 'All steps completed');
 
         self::assertSame('aiworkflows', $this->queueIdentifier);
 
@@ -112,7 +112,7 @@ final class BackendNotifierTest extends TestCase
     #[DataProvider('severities')]
     public function theSeverityIsMappedToTheBackendsOwnScale(string $given, ContextualFeedbackSeverity $expected): void
     {
-        new BackendNotifier()->notify('Subject', 'Body', [], ['severity' => $given]);
+        (new BackendNotifier())->notify('Subject', 'Body', [], ['severity' => $given]);
 
         self::assertSame($expected, $this->queuedMessage()->getSeverity());
     }
@@ -120,7 +120,7 @@ final class BackendNotifierTest extends TestCase
     #[Test]
     public function withoutAnyContextTheMessageIsInformational(): void
     {
-        new BackendNotifier()->notify('Subject', 'Body');
+        (new BackendNotifier())->notify('Subject', 'Body');
 
         self::assertSame(ContextualFeedbackSeverity::INFO, $this->queuedMessage()->getSeverity());
     }
@@ -133,7 +133,7 @@ final class BackendNotifierTest extends TestCase
     #[Test]
     public function markupInTheNotificationIsEscaped(): void
     {
-        new BackendNotifier()->notify(
+        (new BackendNotifier())->notify(
             'Result <b>ready</b>',
             '<script>alert("xss")</script> & done',
         );
@@ -151,7 +151,7 @@ final class BackendNotifierTest extends TestCase
     #[Test]
     public function theMessageIsStoredInTheSession(): void
     {
-        new BackendNotifier()->notify('Subject', 'Body');
+        (new BackendNotifier())->notify('Subject', 'Body');
 
         self::assertTrue($this->queuedMessage()->isSessionMessage());
     }

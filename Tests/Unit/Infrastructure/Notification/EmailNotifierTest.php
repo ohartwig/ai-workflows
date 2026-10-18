@@ -224,7 +224,7 @@ final class EmailNotifierTest extends TestCase
                 return true;
             }));
 
-        new EmailNotifier($mailer, $this->logger)
+        (new EmailNotifier($mailer, $this->logger))
             ->notify('Subject', 'Body', ['ops@example.org', 'lead@example.org']);
     }
 }

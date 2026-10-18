@@ -16,7 +16,7 @@ final class AiGenerateStepTest extends TestCase
     #[Test]
     public function typeIsAiGenerate(): void
     {
-        self::assertSame('ai_generate', new AiGenerateStep($this->createMock(AiClientInterface::class))->getType());
+        self::assertSame('ai_generate', (new AiGenerateStep($this->createMock(AiClientInterface::class)))->getType());
     }
 
     #[Test]
@@ -24,7 +24,7 @@ final class AiGenerateStepTest extends TestCase
     {
         $client = $this->createMock(AiClientInterface::class);
         $client->method('generate')->willReturn('Generated');
-        $r = new AiGenerateStep($client)->execute(new StepDefinition('g1', 'ai_generate', ['prompt' => 'Write']), new WorkflowContext());
+        $r = (new AiGenerateStep($client))->execute(new StepDefinition('g1', 'ai_generate', ['prompt' => 'Write']), new WorkflowContext());
         self::assertTrue($r->isSuccessful());
         self::assertSame('Generated', $r->output['content']);
     }
@@ -34,7 +34,7 @@ final class AiGenerateStepTest extends TestCase
     {
         $client = $this->createMock(AiClientInterface::class);
         $client->method('generate')->willThrowException(new \RuntimeException('API error'));
-        $r = new AiGenerateStep($client)->execute(new StepDefinition('g1', 'ai_generate', ['prompt' => 'x']), new WorkflowContext());
+        $r = (new AiGenerateStep($client))->execute(new StepDefinition('g1', 'ai_generate', ['prompt' => 'x']), new WorkflowContext());
         self::assertFalse($r->isSuccessful());
         self::assertStringContainsString('API error', $r->message);
     }
@@ -42,6 +42,6 @@ final class AiGenerateStepTest extends TestCase
     #[Test]
     public function validateRequiresPrompt(): void
     {
-        self::assertNotEmpty(new AiGenerateStep($this->createMock(AiClientInterface::class))->validate(new StepDefinition('g1', 'ai_generate', [])));
+        self::assertNotEmpty((new AiGenerateStep($this->createMock(AiClientInterface::class)))->validate(new StepDefinition('g1', 'ai_generate', [])));
     }
 }
