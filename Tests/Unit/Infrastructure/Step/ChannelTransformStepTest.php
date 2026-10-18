@@ -18,7 +18,7 @@ final class ChannelTransformStepTest extends TestCase
     {
         $a = $this->createMock(SemanticDeliveryAdapterInterface::class);
         $a->method('transform')->willReturn('<h1>Hello</h1>');
-        $r = new ChannelTransformStep($a)->execute(new StepDefinition('t1', 'channel_transform', ['content' => 'Hello', 'channel' => 'web']), new WorkflowContext());
+        $r = (new ChannelTransformStep($a))->execute(new StepDefinition('t1', 'channel_transform', ['content' => 'Hello', 'channel' => 'web']), new WorkflowContext());
         self::assertTrue($r->isSuccessful());
         self::assertSame('<h1>Hello</h1>', $r->output['content']);
         self::assertSame('web', $r->output['channel']);
@@ -29,13 +29,13 @@ final class ChannelTransformStepTest extends TestCase
     {
         $a = $this->createMock(SemanticDeliveryAdapterInterface::class);
         $a->method('transform')->willThrowException(new \RuntimeException('Transform error'));
-        $r = new ChannelTransformStep($a)->execute(new StepDefinition('t1', 'channel_transform', ['content' => 'Hi', 'channel' => 'web']), new WorkflowContext());
+        $r = (new ChannelTransformStep($a))->execute(new StepDefinition('t1', 'channel_transform', ['content' => 'Hi', 'channel' => 'web']), new WorkflowContext());
         self::assertFalse($r->isSuccessful());
     }
 
     #[Test]
     public function validateRequiresContentAndChannel(): void
     {
-        self::assertCount(2, new ChannelTransformStep($this->createMock(SemanticDeliveryAdapterInterface::class))->validate(new StepDefinition('t1', 'channel_transform', [])));
+        self::assertCount(2, (new ChannelTransformStep($this->createMock(SemanticDeliveryAdapterInterface::class)))->validate(new StepDefinition('t1', 'channel_transform', [])));
     }
 }

@@ -55,7 +55,7 @@ final class WorkflowContextTest extends TestCase
     #[Test]
     public function resolveValueFromStepOutput(): void
     {
-        $context = new WorkflowContext()
+        $context = (new WorkflowContext())
             ->withStepResult('gen', StepResult::success(['content' => 'Hello World']));
         self::assertSame('Hello World', $context->resolveValue('steps.gen.output.content'));
         self::assertSame('completed', $context->resolveValue('steps.gen.status'));
@@ -80,7 +80,7 @@ final class WorkflowContextTest extends TestCase
     #[Test]
     public function toArrayAndFromArrayRoundTrip(): void
     {
-        $context = new WorkflowContext(input: ['topic' => 'test'], variables: ['key' => 'value'])
+        $context = (new WorkflowContext(input: ['topic' => 'test'], variables: ['key' => 'value']))
             ->withStepResult('step1', StepResult::success(['out' => 'data'], 'ok'))
             ->withStepResult('step2', StepResult::error('failed'));
 
