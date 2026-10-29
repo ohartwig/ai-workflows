@@ -19,7 +19,7 @@
     },
     "require": {
         "php": "^8.3",
-        "symfony/yaml": "^7.4.21",
+        "symfony/yaml": "^7.4.22",
         "typo3/cms-backend": "^14.0",
         "typo3/cms-core": "^14.0",
         "typo3/cms-extbase": "^14.0",
