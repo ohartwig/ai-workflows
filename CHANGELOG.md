@@ -3,6 +3,17 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.5](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.4...v0.8.5) (2026-10-29)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/yaml to ^7.4.22 ([c5dacac](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/c5dacac815c17f352a3fc247cec2c2ccb7aa0aee))
+
+### :repeat: Chores
+
+* **deps:** update dependency davidanson/markdownlint-cli2 to v0.24.0 ([0d95331](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/0d95331cc8b03275ab43f733152ff285357b3582))
+* **repo-templates:** sync ([b2f181b](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/b2f181bd9a067f03829ab25bd1ddf07e05e8b312))
+
 ## [0.8.4](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.3...v0.8.4) (2026-10-18)
 
 ### :bug: Fixes
