@@ -10,6 +10,7 @@ Agentic workflow engine for TYPO3 that orchestrates AI-powered content operation
 
 - **YAML Workflow Definitions** — Declarative pipeline configuration with steps, conditions, and expressions
 - **Blocking & Resume** — Workflows can pause for human review and resume after approval
+- **AI tasks** — An `ai_task` step pauses the run until an agent completes the task (for example through `koh/business-agent`'s `complete_ai_task`). The completing side resumes the run with the answer under `ai_task_response` (`WorkflowEngine::AI_TASK_RESPONSE`); the engine records it as the step's output, so later steps read it as `{{ steps.<id>.output.<field> }}`. A run paused at an `ai_task` step cannot be resumed without that answer.
 - **Expression Resolution** — Dynamic value resolution within workflow steps using an expression language
 - **Extensible Step Architecture** — Register custom steps via `StepInterface` and DI auto-discovery
 - **Notifier System** — Pluggable notifications for workflow state changes
