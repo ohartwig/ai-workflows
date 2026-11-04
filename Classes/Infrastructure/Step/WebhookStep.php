@@ -57,6 +57,13 @@ final class WebhookStep extends AbstractStep
         $options = [
             'headers' => $headers,
             'timeout' => self::REQUEST_TIMEOUT,
+            // SECURITY (AUD-027-F02): the address check above covers the
+            // first hop only. TYPO3's client default follows up to five
+            // redirects, and the target of a Location header is neither
+            // resolved, checked nor pinned — a checked public host could
+            // send the request, headers and body included, to a private
+            // address. Redirects are not followed; a 3xx fails the step.
+            'allow_redirects' => false,
             'curl' => [
                 CURLOPT_RESOLVE => [sprintf('%s:%d:%s', $host, $port, $resolvedIp)],
             ],
@@ -77,6 +84,13 @@ final class WebhookStep extends AbstractStep
                     'statusCode' => $statusCode,
                     'body' => is_array($decoded) ? $decoded : $responseBody,
                 ]);
+            }
+
+            if ($statusCode >= 300 && $statusCode < 400) {
+                return StepResult::error(
+                    sprintf('Webhook returned status %d: redirects are not followed', $statusCode),
+                    ['statusCode' => $statusCode, 'body' => $responseBody],
+                );
             }
 
             return StepResult::error(
@@ -115,7 +129,7 @@ final class WebhookStep extends AbstractStep
         if (false !== filter_var($host, FILTER_VALIDATE_IP)) {
             // Literal IP in the URL: validate it directly. gethostbynamel
             // wouldn't help here.
-            if (false === filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            if (!self::isPublicAddress($host)) {
                 return null;
             }
 
@@ -130,7 +144,7 @@ final class WebhookStep extends AbstractStep
             return null;
         }
         foreach ($ipv4s as $ip) {
-            if (false === filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            if (!self::isPublicAddress($ip)) {
                 return null;
             }
         }
@@ -139,6 +153,21 @@ final class WebhookStep extends AbstractStep
         // CURLOPT_RESOLVE call. The TLS handshake will still verify against
         // the original hostname (SNI), so cert chains work normally.
         return $ipv4s[0];
+    }
+
+    /**
+     * One range policy for literal addresses and resolved names alike.
+     * FILTER_FLAG_GLOBAL_RANGE adds what the private and reserved flags miss,
+     * most importantly the shared address space 100.64.0.0/10 that carrier
+     * NAT and some cluster networks use (AUD-027-F02).
+     */
+    private static function isPublicAddress(string $ip): bool
+    {
+        return false !== filter_var(
+            $ip,
+            FILTER_VALIDATE_IP,
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE,
+        );
     }
 
     public function validate(StepDefinition $definition): array

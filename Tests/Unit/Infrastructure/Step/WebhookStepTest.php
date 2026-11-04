@@ -68,6 +68,12 @@ final class WebhookStepTest extends TestCase
             'private class A' => ['https://10.0.0.1/hook'],
             'private class B' => ['https://172.16.0.1/hook'],
             'private class C' => ['http://192.168.1.1/hook'],
+            // AUD-027-F02: neither the private nor the reserved flag covers the
+            // shared address space; GLOBAL_RANGE does.
+            'shared address space' => ['http://100.64.0.1/hook'],
+            'unspecified address' => ['http://0.0.0.0/hook'],
+            'IPv6 loopback' => ['http://[::1]/hook'],
+            'IPv6 unique local' => ['http://[fd00::1]/hook'],
         ];
     }
 
@@ -166,6 +172,54 @@ final class WebhookStepTest extends TestCase
     public function aRedirectIsNotTreatedAsSuccess(): void
     {
         self::assertFalse($this->runAgainst(302, '')->isSuccessful());
+    }
+
+    /**
+     * AUD-027-F02. The address check covers the host in the URL only; TYPO3's
+     * client default follows redirects, and the Location target would be
+     * neither checked nor pinned. The request has to say so explicitly.
+     */
+    #[Test]
+    public function redirectsAreNotFollowedByTheClient(): void
+    {
+        $captured = null;
+        $this->runAgainst(200, '{}', captured: $captured);
+
+        self::assertArrayHasKey('allow_redirects', $captured['options']);
+        self::assertFalse($captured['options']['allow_redirects']);
+    }
+
+    /**
+     * AUD-027-F02 reproduction as a test: a checked public host answers 302
+     * towards the metadata endpoint. The step fails and no second request is
+     * made to wherever the Location header points.
+     */
+    #[Test]
+    public function aRedirectToAnInternalAddressFailsTheStepWithoutASecondRequest(): void
+    {
+        $stream = $this->createStub(StreamInterface::class);
+        $stream->method('getContents')->willReturn('');
+        $response = $this->createStub(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(302);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeaderLine')->willReturn('http://169.254.169.254/latest/meta-data/');
+
+        $requestFactory = $this->createMock(RequestFactory::class);
+        $requestFactory->expects(self::once())
+            ->method('request')
+            ->with('https://1.1.1.1/hook', 'POST', self::callback(
+                static fn(array $options): bool => false === ($options['allow_redirects'] ?? null),
+            ))
+            ->willReturn($response);
+
+        $result = (new WebhookStep($requestFactory))->execute(
+            new StepDefinition('w1', 'webhook', ['url' => 'https://1.1.1.1/hook']),
+            new WorkflowContext(),
+        );
+
+        self::assertFalse($result->isSuccessful());
+        self::assertStringContainsString('status 302', $result->message);
+        self::assertStringContainsString('redirects are not followed', $result->message);
     }
 
     #[Test]
