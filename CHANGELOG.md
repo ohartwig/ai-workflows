@@ -3,6 +3,12 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.8](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.7...v0.8.8) (2026-11-05)
+
+### :bug: Fixes
+
+* **security:** AUD-027 F02 — do not follow webhook redirects past the address check ([2ac383c](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/2ac383c0601b9020b2ec5011d4ec0806e3337876))
+
 ## [0.8.7](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.6...v0.8.7) (2026-11-05)
 
 ### :bug: Fixes
