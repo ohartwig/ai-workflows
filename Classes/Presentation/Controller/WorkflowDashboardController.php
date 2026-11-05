@@ -160,10 +160,16 @@ class WorkflowDashboardController extends ActionController
      */
     public function executeAction(string $workflowName, array $workflowInput = []): ResponseInterface
     {
-        $workflow = $this->workflowDiscovery->getWorkflow(
-            $this->settings['workflowDirectory'] ?? 'EXT:ai_workflows/Resources/Private/Workflows/',
-            $workflowName,
-        );
+        // The name comes from the request. It is looked up in the set the
+        // directory offers, the same set startAction lists, and never turned
+        // into a path of its own (AUD-027-F01).
+        $workflow = null;
+        if (1 === preg_match(WorkflowDiscoveryInterface::NAME_PATTERN, $workflowName)) {
+            $workflows = $this->workflowDiscovery->discoverWorkflows(
+                $this->settings['workflowDirectory'] ?? 'EXT:ai_workflows/Resources/Private/Workflows/',
+            );
+            $workflow = $workflows[$workflowName] ?? null;
+        }
 
         if (null === $workflow) {
             $this->addFlashMessage(

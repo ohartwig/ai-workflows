@@ -38,12 +38,32 @@ final class WorkflowDiscovery implements WorkflowDiscoveryInterface
         return $workflows;
     }
 
+    /**
+     * A workflow name is a file name below the workflow directory and nothing
+     * else (AUD-027-F01). The name reaches this method from a backend request
+     * and the CLI, so it is checked before any path is built from it: only a
+     * plain identifier is accepted, and the resolved file has to sit directly
+     * in the configured directory after symlinks are resolved.
+     */
     public function getWorkflow(string $directory, string $name): ?WorkflowDefinition
     {
-        $resolvedPath = GeneralUtility::getFileAbsFileName($directory);
-        $filePath = rtrim($resolvedPath, '/') . '/' . $name . '.yaml';
+        if (1 !== preg_match(self::NAME_PATTERN, $name)) {
+            return null;
+        }
 
-        if (!file_exists($filePath)) {
+        $resolvedPath = GeneralUtility::getFileAbsFileName($directory);
+        if ('' === $resolvedPath) {
+            return null;
+        }
+
+        $realDirectory = realpath($resolvedPath);
+        if (false === $realDirectory || !is_dir($realDirectory)) {
+            return null;
+        }
+
+        $filePath = rtrim($resolvedPath, '/') . '/' . $name . '.yaml';
+        $realFile = realpath($filePath);
+        if (false === $realFile || !is_file($realFile) || dirname($realFile) !== $realDirectory) {
             return null;
         }
 

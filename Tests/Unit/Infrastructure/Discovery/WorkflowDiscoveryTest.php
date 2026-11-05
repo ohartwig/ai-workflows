@@ -9,6 +9,7 @@ use Koh\AiWorkflows\Domain\Enum\TriggerType;
 use Koh\AiWorkflows\Domain\Model\WorkflowDefinition;
 use Koh\AiWorkflows\Domain\Model\WorkflowTrigger;
 use Koh\AiWorkflows\Infrastructure\Discovery\WorkflowDiscovery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Core\ApplicationContext;
@@ -79,6 +80,9 @@ final class WorkflowDiscoveryTest extends TestCase
     protected function tearDown(): void
     {
         foreach (\glob($this->workflowPath . '/*') ?: [] as $file) {
+            \unlink($file);
+        }
+        foreach (\glob($this->projectPath . '/*.yaml') ?: [] as $file) {
             \unlink($file);
         }
         @\rmdir($this->workflowPath);
@@ -181,5 +185,59 @@ final class WorkflowDiscoveryTest extends TestCase
 
         self::assertNotNull($this->discovery->getWorkflow($this->workflowPath . '/', 'content-pipeline'));
         self::assertCount(1, $this->discovery->discoverWorkflows($this->workflowPath . '/'));
+    }
+
+    /**
+     * AUD-027-F01 reproduction: a YAML file outside the workflow directory,
+     * reached by a name with "../". Before the fix getWorkflow() parsed it and
+     * the dashboard ran it, webhook steps included.
+     */
+    #[Test]
+    public function aNameThatLeavesTheDirectoryIsRefused(): void
+    {
+        \file_put_contents($this->projectPath . '/x.yaml', "name: outside\n");
+
+        self::assertNull($this->discovery->getWorkflow($this->workflowPath, '../x'));
+        self::assertSame([], $this->parsedFiles, 'a file outside the directory must never reach the parser');
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function namesThatAreNotIdentifiers(): array
+    {
+        return [
+            'parent directory' => ['../x'],
+            'deep traversal' => ['../../../../../../public/fileadmin/user_upload/sample'],
+            'absolute path' => ['/etc/x'],
+            'subdirectory' => ['sub/x'],
+            'backslash' => ['..\\x'],
+            'dot segment' => ['./x'],
+            'hidden file' => ['.x'],
+            'null byte' => ["x\0"],
+            'empty' => [''],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('namesThatAreNotIdentifiers')]
+    public function aNameThatIsNotAPlainIdentifierIsRefusedBeforeAnyLookup(string $name): void
+    {
+        self::assertNull($this->discovery->getWorkflow($this->workflowPath, $name));
+        self::assertSame([], $this->parsedFiles);
+    }
+
+    /**
+     * A symlink in the directory pointing elsewhere is a way out too; the
+     * containment check runs on the resolved path.
+     */
+    #[Test]
+    public function aSymlinkLeavingTheDirectoryIsRefused(): void
+    {
+        \file_put_contents($this->projectPath . '/x.yaml', "name: outside\n");
+        \symlink($this->projectPath . '/x.yaml', $this->workflowPath . '/linked.yaml');
+
+        self::assertNull($this->discovery->getWorkflow($this->workflowPath, 'linked'));
+        self::assertSame([], $this->parsedFiles);
     }
 }
