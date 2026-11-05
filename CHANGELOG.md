@@ -3,6 +3,12 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.9](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.8...v0.8.9) (2026-11-05)
+
+### :bug: Fixes
+
+* **security:** AUD-027 F03 — carry the agent's answer into the ai_task step's output ([babb3da](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/babb3daf50a90d0a30e2bff349549ed46b098042))
+
 ## [0.8.8](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.7...v0.8.8) (2026-11-05)
 
 ### :bug: Fixes
