@@ -3,6 +3,19 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.6](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.5...v0.8.6) (2026-11-05)
+
+### :bug: Fixes
+
+* **test:** make test:infection start under PHPUnit 13 ([0e38523](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/0e385235d022ed373ac98ce3d0a45ff1b1cfafd2))
+* **security:** AUD-027 F01 — resolve the workflow name against the discovered set ([a524694](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/a524694cc19c64f70a24112136f9d2a706f480a9))
+
+### :repeat: Chores
+
+* **repo-templates:** sync ([b83bd47](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/b83bd47aa2e3b201ed896a0ad23ecc0cbfd234cc))
+* **repo-templates:** sync ([8f01123](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/8f011230d693bd7fabc3ed93d90b37b2cda3150f))
+* **repo-templates:** sync ([cf0896b](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/cf0896b3dd25afdc37729afd186304f29328cc5a))
+
 ## [0.8.5](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.4...v0.8.5) (2026-10-29)
 
 ### :bug: Fixes
