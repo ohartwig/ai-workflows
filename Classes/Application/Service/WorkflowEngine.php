@@ -22,6 +22,18 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 
 final class WorkflowEngine
 {
+    /**
+     * The variable under which the completing side hands the agent's answer
+     * to resume(). It is the contract with koh/business-agent's
+     * complete_ai_task (AUD-027-F03): when the run is paused at an ai_task
+     * step, resume() records this value as that step's output, so workflows
+     * read it as `steps.<id>.output.<field>` like any other step's result.
+     * It also stays available as `variables.ai_task_response`.
+     */
+    public const AI_TASK_RESPONSE = 'ai_task_response';
+
+    private const AI_TASK_STEP_TYPE = 'ai_task';
+
     public function __construct(
         private readonly StepExecutor $stepExecutor,
         private readonly WorkflowInstanceRepositoryInterface $workflowInstanceRepository,
@@ -83,10 +95,46 @@ final class WorkflowEngine
             $context = $context->withVariable($key, $value);
         }
 
+        $context = $this->recordAiTaskResponse($definition, $context, $instance->getCurrentStep(), $additionalData);
+
         $instance->setStatus(WorkflowStatus::Running->value);
         $this->workflowInstanceRepository->update($instance);
 
         return $this->executeSteps($instance, $definition, $context, $instance->getCurrentStep());
+    }
+
+    /**
+     * A run paused at an ai_task step continues only with the agent's answer,
+     * and that answer becomes the step's result. Before AUD-027-F03 the step
+     * kept its empty "blocked" result, every later step that read
+     * `steps.<id>.output` received null, and the human review approved an
+     * empty string.
+     *
+     * @param array<string, mixed> $additionalData
+     */
+    private function recordAiTaskResponse(
+        WorkflowDefinition $definition,
+        WorkflowContext $context,
+        string $currentStep,
+        array $additionalData,
+    ): WorkflowContext {
+        $isAiTask = false;
+        foreach ($definition->steps as $stepDefinition) {
+            if ($stepDefinition->id === $currentStep) {
+                $isAiTask = self::AI_TASK_STEP_TYPE === $stepDefinition->type;
+                break;
+            }
+        }
+        if (!$isAiTask) {
+            return $context;
+        }
+
+        $response = $additionalData[self::AI_TASK_RESPONSE] ?? null;
+        if (!is_array($response)) {
+            throw new WorkflowExecutionException(sprintf('Workflow instance is paused at ai_task step "%s" and can only be resumed with the agent\'s response in "%s"', $currentStep, self::AI_TASK_RESPONSE), 1762300001);
+        }
+
+        return $context->withStepResult($currentStep, StepResult::success($response));
     }
 
     public function cancel(int $workflowInstanceUid): void

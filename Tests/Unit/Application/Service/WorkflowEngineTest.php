@@ -141,4 +141,96 @@ final class WorkflowEngineTest extends TestCase
         $this->eventDispatcher->expects(self::exactly(3))->method('dispatch');
         $this->createEngine([$step])->start($this->makeDef(['s1' => 'test']));
     }
+
+    /**
+     * A run paused at an ai_task step, persisted the way the engine persists
+     * it, followed by a step that reads the ai_task step's output.
+     */
+    private function pausedAtAiTask(): WorkflowInstance
+    {
+        $def = new WorkflowDefinition('T', '', new WorkflowTrigger(TriggerType::Manual), [], [
+            new StepDefinition('generate', 'ai_task', ['prompt' => 'p']),
+            new StepDefinition('review', 'echo', ['content' => '{{ steps.generate.output.content }}']),
+        ]);
+        $instance = new WorkflowInstance();
+        $instance->setStatus(WorkflowStatus::Paused->value);
+        $instance->setCurrentStep('generate');
+        $instance->setWorkflowDefinition(\json_encode($def->toArray(), \JSON_THROW_ON_ERROR));
+        $instance->setContextData(\json_encode([
+            'input' => [],
+            'variables' => [],
+            'stepResults' => ['generate' => StepResult::blocked('Waiting for AI agent')->toArray()],
+        ], \JSON_THROW_ON_ERROR));
+        $this->repository->method('findByUid')->willReturn($instance);
+
+        return $instance;
+    }
+
+    private function echoStep(?array &$received): StepInterface
+    {
+        $echo = $this->createMock(StepInterface::class);
+        $echo->method('getType')->willReturn('echo');
+        $echo->method('validate')->willReturn([]);
+        $echo->method('execute')->willReturnCallback(
+            static function (StepDefinition $definition) use (&$received): StepResult {
+                $received = $definition->parameters;
+
+                return StepResult::success(['content' => $definition->parameters['content'] ?? null]);
+            },
+        );
+
+        return $echo;
+    }
+
+    /**
+     * AUD-027-F03: the completing side hands the agent's answer over under
+     * this key. The literal is the contract with koh/business-agent.
+     */
+    #[Test]
+    public function theAiTaskResponseKeyIsTheOneBusinessAgentSends(): void
+    {
+        self::assertSame('ai_task_response', WorkflowEngine::AI_TASK_RESPONSE);
+    }
+
+    /**
+     * AUD-027-F03 reproduction: resuming an ai_task step the way
+     * complete_ai_task does left the step's output empty, so the next step
+     * received null instead of the agent's content.
+     */
+    #[Test]
+    public function theAgentsResponseBecomesTheAiTaskStepsOutput(): void
+    {
+        $instance = $this->pausedAtAiTask();
+        $received = null;
+
+        $this->createEngine([$this->echoStep($received)])->resume(1, ['ai_task_response' => ['content' => 'ARTICLE']]);
+
+        self::assertSame(['content' => 'ARTICLE'], $received);
+        self::assertSame(WorkflowStatus::Completed->value, $instance->getStatus());
+        $context = \json_decode($instance->getContextData(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('completed', $context['stepResults']['generate']['status']);
+        self::assertSame(['content' => 'ARTICLE'], $context['stepResults']['generate']['output']);
+        self::assertSame(['content' => 'ARTICLE'], $context['variables']['ai_task_response'], 'the variable stays for workflows that read it');
+    }
+
+    /**
+     * Passing an ai_task step without an answer would hand every later step,
+     * the human review included, nothing to work on.
+     */
+    #[Test]
+    public function anAiTaskStepCannotBeResumedWithoutTheAgentsResponse(): void
+    {
+        $instance = $this->pausedAtAiTask();
+        $received = null;
+
+        try {
+            $this->createEngine([$this->echoStep($received)])->resume(1, ['reviewResult' => 'approved']);
+            self::fail('resume without a response must be refused');
+        } catch (WorkflowExecutionException $e) {
+            self::assertStringContainsString('ai_task_response', $e->getMessage());
+        }
+
+        self::assertNull($received);
+        self::assertSame(WorkflowStatus::Paused->value, $instance->getStatus());
+    }
 }
