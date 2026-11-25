@@ -3,6 +3,36 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.10](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.9...v0.8.10) (2026-11-25)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/yaml to ^7.4.24 ([caf0ec0](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/caf0ec0f7a1e513c5c4c6a4ce103b90c5a993c37))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([a76189d](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/a76189d3b8a8bfffa07cc9c7d53827f4086be02b))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.246-8.5 ([a0fe57a](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/a0fe57aaa0d6e00e5221b10b7ac87d7d50375d2b))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.173-8.5 ([0092710](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/00927109e490144a5eef3ceda57b75fb29fcfb1c))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.172-8.5 ([988923c](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/988923c88d54c1b5ef1ae7e46cbf31402f5f4b0c))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.171-8.5 ([2f89924](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/2f89924a33090709c083aec6b7a73cef18a8246c))
+* **repo-templates:** sync ([8b2a3bf](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/8b2a3bf8e6da7a26dd30e55ac19959d5ae06cf76))
+* **repo-templates:** sync ([d7b1008](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/d7b1008474eb6263c5443c6c5400db38b000ff33))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.150-8.5 ([facb3ca](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/facb3ca7c13aeafd86b9a4e4ca9c6bb006d55b1c))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.149-8.5 ([55680ba](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/55680ba385d63b0245f150b1b9409f8f77d35c61))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.148-8.5 ([23a061b](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/23a061bee37d7ca88878ee80e3851a5680695fb9))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.147-8.5 ([9b4b77f](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/9b4b77f3b5a6d3d9ee6bec39a095efbb0b7dda5f))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.146-8.5 ([1e82f18](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/1e82f18cf3b7e30da60370a631e1194e22a34c88))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.144-8.5 ([af616f2](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/af616f292e99b021cefe87633734ccc572b601b1))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.143-8.5 ([9bc23cb](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/9bc23cba56f4de12b14f27e1f047c73c1eb610db))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.142-8.5 ([d2722c9](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/d2722c90bdc2ca77533d684b1028879ad0a1a2e1))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.139-8.5 ([b1d01a1](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/b1d01a143674514c86258ea9a57e9e13d36a7ba7))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.138-8.5 ([e6531ad](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/e6531adb327570d77a4178203cb0d826d62e0094))
+* **repo-templates:** sync ([d4ee425](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/d4ee425d0ba1be383a383371359596cbe8980cb1))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.137-8.5 ([cc307a1](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/cc307a1d839e660cb375afabaf234cea73ed2e0e))
+* **repo-templates:** sync ([5639d11](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/5639d11a91a135e7d4f6b228af5dddbcf2168503))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.2.136-8.5 ([ac77c76](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/ac77c76b63968b92f47956deeb8d0de46695d1e6))
+
 ## [0.8.9](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.8...v0.8.9) (2026-11-05)
 
 ### :bug: Fixes
