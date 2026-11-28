@@ -3,6 +3,12 @@
 This package continues `moselwal/ai-workflows` (last release 0.7.13) as
 `koh/ai-workflows` with a fresh history. Releases from 0.8.0 on are listed here.
 
+## [0.8.11](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.10...v0.8.11) (2026-11-28)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/yaml to ^7.4.25 ([dcab846](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/commit/dcab846ee661473281e9cc0c95fda5ec19827214))
+
 ## [0.8.10](https://git.ole-hartwig.eu/ai-ready-platform/platform/ai-workflows/compare/v0.8.9...v0.8.10) (2026-11-25)
 
 ### :bug: Fixes
